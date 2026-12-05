@@ -50,6 +50,7 @@ from checkov.common.bridgecrew.severities import BcSeverities
 from checkov.common.goget.github.get_git import GitGetter
 from checkov.common.logger_streams import logger_streams
 from checkov.common.output.baseline import Baseline
+from checkov.common.output.deterministic import main as deterministic_diff_main
 from checkov.common.resource_code_logger_filter import add_resource_code_filter_to_logger
 from checkov.common.runners.runner_registry import RunnerRegistry
 from checkov.common.sast.consts import SastLanguages
@@ -253,6 +254,19 @@ class Checkov:
             return []
 
     def run(self, banner: str = checkov_banner, tool: str = default_tool, source_type: SourceType | None = None) -> int | None:
+        if self.config.scan_diff:
+            diff_arguments = [
+                self.config.scan_diff[0],
+                self.config.scan_diff[1],
+                "--format",
+                self.config.scan_diff_format,
+                "--conflict-policy",
+                self.config.scan_diff_conflict_policy,
+            ]
+            if self.config.scan_diff_output:
+                diff_arguments.extend(["--output", self.config.scan_diff_output])
+            return deterministic_diff_main(diff_arguments)
+
         self.run_metadata = {
             "checkov_version": version,
             "python_executable": sys.executable,

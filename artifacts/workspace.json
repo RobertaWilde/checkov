@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid69591",
+  "B": "/home/dev/feedback/uid69591",
+  "sha": "fa074d0d750f67a4367897ec6378966ef0d32256",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "bridgecrewio",
+    "repo": "checkov",
+    "sha": "fa074d0d750f67a4367897ec6378966ef0d32256"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "checkov",
+    "cloneUrl": "https://github.com/RobertaWilde/checkov.git"
+  },
+  "at": "2026-12-05T23:00:14.581Z"
+}

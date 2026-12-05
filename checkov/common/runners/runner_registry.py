@@ -33,6 +33,7 @@ from checkov.common.logger_streams import logger_streams
 from checkov.common.models.enums import ErrorStatus, ParallelizationType
 from checkov.common.output.csv import CSVSBOM
 from checkov.common.output.cyclonedx import CycloneDX
+from checkov.common.output.deterministic import normalize_reports
 from checkov.common.output.gitlab_sast import GitLabSast
 from checkov.common.output.report import Report, merge_reports
 from checkov.common.output.sarif import Sarif
@@ -389,6 +390,11 @@ class RunnerRegistry:
             created_baseline_path: Optional[str] = None,
             baseline: Optional[Baseline] = None,
     ) -> Literal[0, 1]:
+        deterministic_output_enabled = getattr(config, "deterministic_output", True)
+        if deterministic_output_enabled:
+            normalize_reports(scan_reports)
+            scan_reports.sort(key=lambda report: str(getattr(report, "check_type", "")))
+
         output_formats: "dict[str, str]" = {}
 
         if config.output_file_path and "," in config.output_file_path:
@@ -421,7 +427,7 @@ class RunnerRegistry:
         for report in scan_reports:
             if not report.is_empty():
                 if "json" in config.output:
-                    report_jsons.append(report.get_dict(is_quiet=config.quiet, url=url, s3_setup_failed=bc_integration.s3_setup_failed, support_path=bc_integration.support_repo_path))
+                    report_jsons.append(report.get_dict(is_quiet=config.quiet, url=url, s3_setup_failed=bc_integration.s3_setup_failed, support_path=bc_integration.support_repo_path, normalize_deterministic=False))
                 if "junitxml" in config.output:
                     junit_reports.append(report)
                 if "github_failed_only" in config.output:
@@ -477,6 +483,7 @@ class RunnerRegistry:
                     baseline=baseline,
                     use_bc_ids=config.output_bc_ids,
                     summary_position=config.summary_position,
+                    normalize_deterministic=False,
                 )
 
             self._print_to_console(
@@ -505,7 +512,8 @@ class RunnerRegistry:
                         created_baseline_path=created_baseline_path,
                         baseline=baseline,
                         use_bc_ids=config.output_bc_ids,
-                        summary_position=config.summary_position
+                        summary_position=config.summary_position,
+                        normalize_deterministic=False,
                     ))
 
             if output_format == CONSOLE_OUTPUT:

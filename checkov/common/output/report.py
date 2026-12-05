@@ -17,6 +17,7 @@ from checkov.common.bridgecrew.severities import BcSeverities, Severity
 from checkov.common.bridgecrew.check_type import CheckType
 from checkov.common.models.enums import CheckResult, ErrorStatus
 from checkov.common.typing import _ExitCodeThresholds, _ScaExitCodeThresholds
+from checkov.common.output.deterministic import normalize_report as normalize_deterministic_report
 from checkov.common.output.record import Record, SCA_PACKAGE_SCAN_CHECK_NAME
 from checkov.common.sast.consts import POLICIES_ERRORS, POLICIES_ERRORS_COUNT, SOURCE_FILES_COUNT, POLICY_COUNT
 from checkov.common.util.consts import PARSE_ERROR_FAIL_FLAG, S3_UPLOAD_DETAILS_MESSAGE
@@ -98,7 +99,9 @@ class Report:
     def get_all_records(self) -> List[Record]:
         return self.failed_checks + self.passed_checks + self.skipped_checks
 
-    def get_dict(self, is_quiet: bool = False, url: str | None = None, full_report: bool = False, s3_setup_failed: bool = False, support_path: str | None = None) -> dict[str, Any]:
+    def get_dict(self, is_quiet: bool = False, url: str | None = None, full_report: bool = False, s3_setup_failed: bool = False, support_path: str | None = None, normalize_deterministic: bool = False) -> dict[str, Any]:
+        if normalize_deterministic:
+            normalize_deterministic_report(self)
         if not url and not s3_setup_failed:
             url = "Add an api key '--bc-api-key <api-key>' to see more detailed insights via https://bridgecrew.cloud"
         elif s3_setup_failed:
@@ -287,7 +290,10 @@ class Report:
             baseline: Baseline | None = None,
             use_bc_ids: bool = False,
             summary_position: str = 'top',
+            normalize_deterministic: bool = False,
     ) -> str:
+        if normalize_deterministic:
+            normalize_deterministic_report(self)
         summary = self.get_summary()
         output_data = colored(f"{self.check_type} scan results:\n", "blue")
         if self.parsing_errors:
@@ -656,14 +662,5 @@ def merge_reports(base_report: Report, report_to_merge: Report) -> None:
 
 
 def remove_duplicate_results(report: Report) -> Report:
-    def dedupe_records(origin_records: list[Record]) -> list[Record]:
-        unique_records: Dict[str, Record] = {}
-        for record in origin_records:
-            record_hash = record.get_unique_string()
-            unique_records[record_hash] = record
-
-        return list(unique_records.values())
-
-    report.passed_checks = dedupe_records(report.passed_checks)
-    report.failed_checks = dedupe_records(report.failed_checks)
+    normalize_deterministic_report(report)
     return report

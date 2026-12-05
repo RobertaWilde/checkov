@@ -147,7 +147,7 @@ setup(
             "typescript/*.yaml",
         ],
     },
-    scripts=["bin/checkov", "bin/checkov.cmd"],
+    scripts=["bin/checkov", "bin/checkov.cmd", "bin/checkov-diff", "bin/checkov-diff.cmd"],
     long_description=long_description,
     long_description_content_type="text/markdown",
     classifiers=[

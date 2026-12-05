@@ -472,6 +472,45 @@ class ExtArgumentParser(configargparse.ArgumentParser):
             default=False,
         )
         self.add(
+            "--deterministic-output",
+            dest="deterministic_output",
+            action="store_true",
+            default=True,
+            help="Sort and deduplicate findings by the stable resource-policy-conclusion triple before output. "
+                 "This makes concurrent scan merges and repeated scans produce the same item order.",
+        )
+        self.add(
+            "--no-deterministic-output",
+            dest="deterministic_output",
+            action="store_false",
+            help="Disable deterministic normalization and preserve the runner/merge order.",
+        )
+        self.add(
+            "--scan-diff",
+            nargs=2,
+            metavar=("OLD_SCAN_JSON", "NEW_SCAN_JSON"),
+            default=None,
+            help="Compare two Checkov JSON reports using normalized resource-policy-conclusion triples and print a diff. "
+                 "Exits 1 when added, removed, or changed findings are found.",
+        )
+        self.add(
+            "--scan-diff-format",
+            choices=("text", "json"),
+            default="text",
+            help="Output format for --scan-diff.",
+        )
+        self.add(
+            "--scan-diff-output",
+            default=None,
+            help="Write the --scan-diff result to this file instead of stdout.",
+        )
+        self.add(
+            "--scan-diff-conflict-policy",
+            choices=("keep_all", "conservative", "fail"),
+            default="keep_all",
+            help="Handle same resource-policy pairs with different conclusions during --scan-diff normalization.",
+        )
+        self.add(
             "--skip-cve-package",
             help="filter scan to run on all packages but a specific package identifier (denylist), You can "
                  "specify this argument multiple times to skip multiple packages",
